@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - AI Review System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body class="admin-page">
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <p style="margin-bottom:8px">Generate QR codes for your businesses. Customers scan these to leave reviews.</p>
+        <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:24px" id="baseUrlInfo"></p>
+
+        <div class="admin-grid" id="adminGrid"></div>
+
+        <div class="setup-box" style="margin-top:40px;background:white;border:1px solid #e2e8f0">
+            <h3 style="color:#0f172a">How to Add a New Business</h3>
+            <ol style="color:#64748b">
+                <li>Open <code>js/businesses.js</code></li>
+                <li>Add a new entry to the BUSINESSES object</li>
+                <li>Create a new HTML file in <code>/businesses/</code> (copy an existing one and change the business ID)</li>
+                <li>Set the <code>googleReviewLink</code> to your Google Place ID review URL</li>
+                <li>Customize the theme colors and keywords</li>
+                <li>Re-deploy and generate QR codes</li>
+            </ol>
+
+            <div style="margin-top:16px;padding:12px;background:#FEF9C3;border-radius:8px;border:1px solid #FDE68A">
+                <p style="font-size:0.8rem;color:#92400E">
+                    <strong>Finding your Google Review Link:</strong> Search your business on Google Maps > Click "Write a review" > Copy the URL. Or use: <code style="background:#FEF3C7">https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID</code>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/businesses.js"></script>
+    <script>
+        const baseUrl = window.location.origin;
+        document.getElementById('baseUrlInfo').textContent = `QR codes will point to: ${baseUrl}/businesses/[business-id].html`;
+
+        const grid = document.getElementById('adminGrid');
+
+        Object.values(BUSINESSES).forEach(business => {
+            const card = document.createElement('div');
+            card.className = 'admin-card';
+            card.innerHTML = `
+                <div style="display:flex;align-items:center;gap:12px">
+                    <div style="width:40px;height:40px;border-radius:50%;background:${business.theme.primaryColor};display:flex;align-items:center;justify-content:center;color:white;font-weight:700">${business.name.charAt(0)}</div>
+                    <div>
+                        <h3>${business.name}</h3>
+                        <span class="type">${business.type}</span>
+                    </div>
+                </div>
+                <p class="url">/businesses/${business.id}.html</p>
+                <div id="qr-${business.id}"></div>
+                <button class="btn-qr" style="background:${business.theme.primaryColor}" onclick="generateQR('${business.id}', '${business.name}')">Generate QR Code</button>
+            `;
+            grid.appendChild(card);
+        });
+
+        function generateQR(businessId, businessName) {
+            const url = `${baseUrl}/businesses/${businessId}.html`;
+            const container = document.getElementById(`qr-${businessId}`);
+
+            QRCode.toDataURL(url, { width: 200, margin: 2 }, function (err, dataUrl) {
+                if (err) {
+                    container.innerHTML = '<p style="color:red;font-size:0.8rem">Error generating QR</p>';
+                    return;
+                }
+                container.innerHTML = `
+                    <img src="${dataUrl}" class="qr-image" width="200" height="200" alt="QR for ${businessName}">
+                    <button class="btn-download" onclick="downloadQR('${dataUrl}', '${businessName}')">Download QR</button>
+                `;
+                // Hide the generate button
+                container.nextElementSibling.style.display = 'none';
+            });
+        }
+
+        function downloadQR(dataUrl, name) {
+            const link = document.createElement('a');
+            link.download = `qr-${name.toLowerCase().replace(/\\s+/g, '-')}.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+    </script>
+</body>
+</html>

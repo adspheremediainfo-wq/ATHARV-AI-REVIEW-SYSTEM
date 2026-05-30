@@ -1,133 +1,84 @@
-# AI Review System
+# AI Review System (Static Version)
 
-An AI-powered Google Review assistant for service businesses. Customers scan a QR code, select what they loved, and get an AI-polished review ready to paste on Google Maps.
+AI-powered Google Review assistant for service businesses. Zero build step, deploy by drag-and-drop.
 
-**Cost: $0** (Gemini free API + Vercel free hosting)
+## How It Works
 
-## Features
+1. Customer scans QR code at the business
+2. Lands on a branded review page
+3. Selects positive keywords + optional custom text
+4. Chooses tone and length
+5. AI generates a polished review (Gemini free API)
+6. User copies review and gets redirected to Google Maps
 
-- **Branded landing pages** per business (custom colors, name, keywords)
-- **AI review generation** via Google Gemini (free tier)
-- **Tone & length options** (Professional/Casual/Enthusiastic/Heartfelt + Short/Medium/Detailed)
-- **Negative feedback protection** (1-3 stars go to private feedback, not Google)
-- **Fallback generation** (template-based reviews if API is down)
-- **QR code generator** (admin dashboard)
-- **Copy to clipboard** + direct Google Maps link
-- **Rate limiting** to prevent API abuse
-- **Mobile-first** responsive design
-- **6 demo businesses** (restaurant, hospital, salon, shop, gym, hotel)
+## Deploy on Netlify (FREE - 30 seconds)
 
-## Quick Start
+### Option A: Drag & Drop
+1. Download/clone this folder
+2. Go to [app.netlify.com/drop](https://app.netlify.com/drop)
+3. Drag the entire folder onto the page
+4. Done! Your site is live.
 
-### 1. Install
-
-```bash
-npm install
-```
-
-### 2. Add Gemini API Key
-
-Get a free key from [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-
-```bash
-cp .env.example .env.local
-# Edit .env.local and add your key
-```
-
-### 3. Run
-
-```bash
-npm run dev
-```
-
-### 4. Visit
-
-| Page | URL |
-|------|-----|
-| Home | http://localhost:3000 |
-| Admin (QR codes) | http://localhost:3000/admin |
-| Restaurant demo | http://localhost:3000/review/sample-restaurant |
-| Hospital demo | http://localhost:3000/review/sample-hospital |
-| Salon demo | http://localhost:3000/review/sample-salon |
-| Shop demo | http://localhost:3000/review/sample-shop |
-| Gym demo | http://localhost:3000/review/sample-gym |
-| Hotel demo | http://localhost:3000/review/sample-hotel |
-
-## Deploy to Vercel (Free)
-
-1. Push this repo to GitHub
-2. Go to [vercel.com](https://vercel.com) and import the repo
+### Option B: GitHub + Netlify
+1. Push this to GitHub
+2. Connect to Netlify
 3. Add environment variable: `GEMINI_API_KEY` = your key
-4. Deploy. Done.
+4. Auto-deploys on every push
+
+## Setup
+
+1. Get free Gemini API key: https://aistudio.google.com/app/apikey
+2. Add it as environment variable `GEMINI_API_KEY` in Netlify
+   (Site settings > Environment variables)
+
+## File Structure
+
+```
+/
+├── index.html              # Home page
+├── admin.html              # QR code generator
+├── netlify.toml            # Netlify config
+├── css/
+│   └── style.css           # All styles
+├── js/
+│   ├── businesses.js       # Business configurations
+│   ├── review.js           # Review page logic
+│   └── fallback.js         # Fallback when API unavailable
+├── businesses/
+│   ├── sample-restaurant.html
+│   ├── sample-hospital.html
+│   ├── sample-salon.html
+│   ├── sample-shop.html
+│   ├── sample-gym.html
+│   └── sample-hotel.html
+└── netlify/
+    └── functions/
+        └── refine-review.js  # Serverless AI function
+```
 
 ## Adding a Real Business
 
-Edit `src/config/businesses.ts`:
+1. Add config in `js/businesses.js`
+2. Copy any business HTML file and change the business ID at the bottom
+3. Update the Google review link with your Place ID
+4. Deploy
 
-```typescript
-"my-cafe": {
-  id: "my-cafe",
-  name: "My Awesome Cafe",
-  type: "restaurant",
-  description: "Best coffee in town",
-  googleReviewLink: "https://search.google.com/local/writereview?placeid=ChIJ_YOUR_PLACE_ID",
-  theme: {
-    primaryColor: "#8B4513",
-    secondaryColor: "#1a1a2e",
-    bgGradientFrom: "#FFF8F0",
-    bgGradientTo: "#FFE8D0",
-    accentColor: "#8B4513",
-  },
-  keywords: [
-    "Amazing coffee",
-    "Cozy atmosphere",
-    "Friendly baristas",
-    // ... add 12-15 keywords
-  ],
-}
-```
+## Features
 
-### Finding Your Google Place ID
+- AI review generation (Gemini 2.0 Flash - free)
+- 6 demo businesses with 15 keywords each
+- Tone: Professional, Casual, Enthusiastic, Heartfelt
+- Length: Short, Medium, Detailed
+- Negative feedback protection (1-3 stars stay private)
+- Fallback generation when API is down
+- QR code generator
+- Copy to clipboard + Google Maps redirect
+- Mobile-first responsive design
+- Zero build step
+- Free hosting on Netlify
 
-1. Search your business on [Google Maps](https://maps.google.com)
-2. Click "Write a review"
-3. The URL contains your Place ID
-4. Format: `https://search.google.com/local/writereview?placeid=ChIJ...`
+## Cost: $0
 
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── api/
-│   │   ├── generate-qr/route.ts    # QR code generation
-│   │   └── refine-review/route.ts   # AI review + rate limiting + fallback
-│   ├── admin/page.tsx               # QR code dashboard
-│   ├── review/[businessId]/page.tsx # Customer review page
-│   ├── not-found.tsx                # 404 page
-│   ├── layout.tsx                   # Root layout + SEO
-│   └── page.tsx                     # Homepage
-├── components/
-│   ├── KeywordSelector.tsx          # Keyword pills
-│   ├── NegativeFeedbackForm.tsx     # Private feedback (1-3 stars)
-│   ├── ReviewGenerator.tsx          # Generated review + actions
-│   ├── StarRating.tsx               # Star rating input
-│   └── ToneSelector.tsx             # Tone + length picker
-├── config/
-│   └── businesses.ts                # All business configs
-└── lib/
-    ├── fallback-review.ts           # Template-based fallback
-    └── rate-limit.ts                # In-memory rate limiter
-```
-
-## Tech Stack
-
-- Next.js 16 (App Router)
-- TypeScript
-- Tailwind CSS v4
-- Google Gemini 2.0 Flash (free)
-- QRCode library
-
-## License
-
-MIT
+- Gemini API: Free tier
+- Netlify: Free tier (100GB bandwidth/month)
+- No database needed

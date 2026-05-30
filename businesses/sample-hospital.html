@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review - CareFirst Medical Center</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="review-page" style="--accent: #2E86AB">
+        <div class="review-container">
+            <!-- Header -->
+            <div class="review-header">
+                <div class="logo">C</div>
+                <h1>CareFirst Medical Center</h1>
+                <p class="desc">Compassionate healthcare for everyone</p>
+                <p class="tagline">Share your experience with us</p>
+            </div>
+
+            <!-- Card -->
+            <div class="review-card">
+                <!-- Stars -->
+                <span class="section-label">How would you rate your experience?</span>
+                <div class="stars-container" id="stars"></div>
+
+                <!-- Step: Keywords -->
+                <div id="stepKeywords">
+                    <span class="section-label">What did you love about your experience?</span>
+                    <div class="keywords-wrap" id="keywords"></div>
+
+                    <span class="section-label">Want to add anything specific? (optional)</span>
+                    <textarea class="review-textarea" id="userReview" rows="3" placeholder="E.g., The doctor was thorough and the staff was caring..."></textarea>
+
+                    <span class="section-label">Review Length</span>
+                    <div class="options-grid">
+                        <button class="option-btn length-btn" data-value="short" onclick="selectLength('short')">Short<small>1-2 sentences</small></button>
+                        <button class="option-btn length-btn selected" data-value="medium" onclick="selectLength('medium')">Medium<small>3-4 sentences</small></button>
+                        <button class="option-btn length-btn" data-value="detailed" onclick="selectLength('detailed')">Detailed<small>5+ sentences</small></button>
+                    </div>
+
+                    <span class="section-label">Review Tone</span>
+                    <div class="options-grid-2">
+                        <button class="option-btn tone-btn" data-value="professional" onclick="selectTone('professional')">&#x1F4BC; Professional</button>
+                        <button class="option-btn tone-btn selected" data-value="casual" onclick="selectTone('casual')">&#x1F60A; Casual</button>
+                        <button class="option-btn tone-btn" data-value="enthusiastic" onclick="selectTone('enthusiastic')">&#x1F389; Enthusiastic</button>
+                        <button class="option-btn tone-btn" data-value="heartfelt" onclick="selectTone('heartfelt')">&#x1F496; Heartfelt</button>
+                    </div>
+
+                    <button class="btn-generate" id="btnContinue" onclick="handleContinue(CURRENT_BUSINESS)">&#x2728; Generate Review</button>
+                </div>
+
+                <!-- Step: Result -->
+                <div id="stepResult" class="hidden">
+                    <span class="section-label">Your AI-crafted review:</span>
+                    <div class="generated-review" id="generatedText"></div>
+                    <p class="fallback-notice hidden" id="fallbackNotice">Generated using templates (AI service unavailable)</p>
+
+                    <button class="btn-copy" id="btnCopy" onclick="copyReview()">&#x1F4CB; Copy Review to Clipboard</button>
+
+                    <a class="btn-google hidden" id="googleLink" href="#" target="_blank">
+                        &#x1F310; Paste Review on Google Maps
+                    </a>
+
+                    <div class="secondary-actions">
+                        <button class="btn-secondary" onclick="regenerateReview(CURRENT_BUSINESS)">&#x1F504; Regenerate</button>
+                        <button class="btn-secondary" onclick="goBackToKeywords()">&#x2190; Edit Selections</button>
+                    </div>
+
+                    <div class="instructions-box hidden" id="instructions">
+                        <h4>How to post your review:</h4>
+                        <ol>
+                            <li>Copy the review using the button above</li>
+                            <li>Click "Paste Review on Google Maps"</li>
+                            <li>Select your star rating on Google</li>
+                            <li>Paste the copied review in the text box</li>
+                            <li>Click "Post" - That's it!</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Step: Negative Feedback -->
+                <div id="stepFeedback" class="hidden">
+                    <div id="feedbackForm" class="feedback-form">
+                        <h3 style="margin-bottom:8px">&#x1F4AC; We'd love to hear more</h3>
+                        <p style="font-size:0.85rem;color:#6b7280;margin-bottom:16px">We're sorry your experience wasn't perfect. Your feedback goes directly to our team.</p>
+                        <textarea id="feedbackText" rows="4" placeholder="Tell us about your experience..."></textarea>
+                        <input type="email" id="feedbackEmail" placeholder="Email (optional, for follow-up)">
+                        <button class="btn-generate" onclick="submitFeedback(CURRENT_BUSINESS)">Submit Feedback</button>
+                        <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="goBackToKeywords()">&#x2190; Go Back</button>
+                    </div>
+                    <div id="feedbackSuccess" class="success-message hidden">
+                        <div class="success-icon">&#x2713;</div>
+                        <h3 style="color:#1f2937;margin-bottom:8px">Thank you for your feedback</h3>
+                        <p style="font-size:0.85rem;color:#6b7280">Your feedback has been sent to CareFirst Medical Center team.</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="review-footer">Powered by AI Review Assistant</p>
+        </div>
+    </div>
+
+    <script src="/js/businesses.js"></script>
+    <script src="/js/fallback.js"></script>
+    <script src="/js/review.js"></script>
+    <script>
+        const CURRENT_BUSINESS = BUSINESSES["sample-hospital"];
+        initReviewPage(CURRENT_BUSINESS);
+    </script>
+</body>
+</html>
